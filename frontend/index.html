@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>AI Junction Optimization System</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+  <!-- ===================== -->
+  <!-- TOP BAR -->
+  <!-- ===================== -->
+
+  <header class="topbar">
+
+    <div class="logo">
+      🚦 AI Traffic Control Center
+    </div>
+
+    <div class="top-right">
+
+      <div class="status">
+        ● SYSTEM ACTIVE
+      </div>
+
+      <div id="clock">
+        00:00:00
+      </div>
+
+      <button onclick="sendViolation()" style="
+    padding: 12px 20px;
+    font-size: 16px;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+">
+        🚨 Mark Violation
+      </button>
+
+      <img id="violationImg" style="width:400px;margin-top:10px;" />
+
+    </div>
+
+  </header>
+
+  <!-- ===================== -->
+  <!-- ALERT BANNERS -->
+  <!-- ===================== -->
+
+  <div id="emergency-banner" class="banner emergency-banner" style="display:none;">
+  </div>
+
+  <div id="congestion-banner" class="banner congestion-banner" style="display:none;">
+  </div>
+
+  <!-- ===================== -->
+  <!-- CONTROLS -->
+  <!-- ===================== -->
+
+  <div class="controls">
+
+    <button onclick="toggleMode()">
+      Toggle Simulation
+    </button>
+
+    <button class="emergency-btn" onclick="triggerEmergency('north')">
+      🚑 North
+    </button>
+
+    <button class="emergency-btn" onclick="triggerEmergency('south')">
+      🚑 South
+    </button>
+
+    <button class="emergency-btn" onclick="triggerEmergency('east')">
+      🚑 East
+    </button>
+
+    <button class="emergency-btn" onclick="triggerEmergency('west')">
+      🚑 West
+    </button>
+
+    <button class="clear-btn" onclick="clearEmergency()">
+      Clear
+    </button>
+
+  </div>
+
+  <!-- ===================== -->
+  <!-- MAIN DASHBOARD -->
+  <!-- ===================== -->
+
+  <div class="dashboard">
+
+    <!-- LEFT -->
+    <div class="left-panel">
+
+      <!-- STATS -->
+      <div class="stats-container">
+
+        <div class="card">
+
+          <h2>North</h2>
+
+          <h1 id="north-count">0</h1>
+
+          <p id="north-density">
+            LOW
+          </p>
+
+          <span id="north-time">
+            15s
+          </span>
+
+        </div>
+
+        <div class="card">
+
+          <h2>South</h2>
+
+          <h1 id="south-count">0</h1>
+
+          <p id="south-density">
+            LOW
+          </p>
+
+          <span id="south-time">
+            15s
+          </span>
+
+        </div>
+
+        <div class="card">
+
+          <h2>East</h2>
+
+          <h1 id="east-count">0</h1>
+
+          <p id="east-density">
+            LOW
+          </p>
+
+          <span id="east-time">
+            15s
+          </span>
+
+        </div>
+
+        <div class="card">
+
+          <h2>West</h2>
+
+          <h1 id="west-count">0</h1>
+
+          <p id="west-density">
+            LOW
+          </p>
+
+          <span id="west-time">
+            15s
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- JUNCTION -->
+      <div class="junction-container">
+
+        <div class="timer-container">
+
+          <div class="timer-ring" id="timer-ring">
+
+            <div id="timer-text">
+              0s
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="junction">
+
+          <!-- Roads -->
+          <div class="road vertical"></div>
+
+          <div class="road horizontal"></div>
+
+          <!-- NORTH -->
+          <div class="signal north">
+
+            <h3>North</h3>
+
+            <div class="light red active"></div>
+
+            <div class="light yellow"></div>
+
+            <div class="light green"></div>
+
+          </div>
+
+          <!-- SOUTH -->
+          <div class="signal south">
+
+            <h3>South</h3>
+
+            <div class="light red active"></div>
+
+            <div class="light yellow"></div>
+
+            <div class="light green"></div>
+
+          </div>
+
+          <!-- EAST -->
+          <div class="signal east">
+
+            <h3>East</h3>
+
+            <div class="light red active"></div>
+
+            <div class="light yellow"></div>
+
+            <div class="light green"></div>
+
+          </div>
+
+          <!-- WEST -->
+          <div class="signal west">
+
+            <h3>West</h3>
+
+            <div class="light red active"></div>
+
+            <div class="light yellow"></div>
+
+            <div class="light green"></div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- VIDEO -->
+      <div class="video-panel">
+
+        <div class="video-label">
+          LIVE AI CAMERA
+        </div>
+
+        <img id="traffic-feed" src="http://localhost:5000/latest.jpg" />
+
+      </div>
+
+      <!-- CHART -->
+      <div class="chart-container">
+
+        <canvas id="trafficChart"></canvas>
+
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-panel">
+
+      <!-- SYSTEM STATS -->
+      <div class="stats-panel">
+
+        <div class="stat-box">
+
+          <h3>Total Vehicles</h3>
+
+          <h1 id="total-vehicles">
+            0
+          </h1>
+
+        </div>
+
+        <div class="stat-box">
+
+          <h3>Average Wait</h3>
+
+          <h1 id="avg-wait">
+            0s
+          </h1>
+
+        </div>
+
+        <div class="stat-box">
+
+          <h3>Efficiency</h3>
+
+          <h1 id="efficiency">
+            0%
+          </h1>
+
+        </div>
+
+      </div>
+
+      <!-- VIOLATIONS -->
+      <div class="violation-panel">
+
+        <div class="violation-header">
+
+          <div class="panel-title">
+            ⚠ Red Light Violations
+          </div>
+
+          <span class="violation-count-badge" id="violation-count">
+            0 Violations
+          </span>
+
+        </div>
+
+        <div class="violation-grid" id="violation-grid">
+
+          <div class="violation-empty" id="violation-empty">
+
+            No violations detected — system monitoring...
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Socket.IO -->
+  <script src="http://localhost:5000/socket.io/socket.io.js"></script>
+
+  <!-- Clock -->
+  <script>
+
+    function updateClock() {
+
+      const now = new Date();
+
+      document.getElementById("clock").innerText =
+        now.toLocaleTimeString();
+
+    }
+
+    setInterval(updateClock, 1000);
+
+    updateClock();
+
+  </script>
+
+  <!-- App JS -->
+  <script src="app.js"></script>
+
+</body>
+
+</html>
