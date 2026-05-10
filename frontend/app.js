@@ -11,7 +11,11 @@ console.log("🚦 AI Junction Optimization System Started");
 // SOCKET CONNECTION
 // ============================================================
 
-const socket = io("https://bismillah-traffic-2.onrender.com");
+
+const socket = io("https://bismillah-traffic-2.onrender.com", {
+    transports: ["websocket", "polling"],
+    secure: true
+});
 
 // ============================================================
 // CHART.JS
@@ -291,6 +295,8 @@ socket.on("connect", () => {
     console.log("Connected:", socket.id);
     addAlert("success", "Connected to backend");
 });
+
+
 
 socket.on("disconnect", () => {
     addAlert("danger", "Disconnected from backend");
